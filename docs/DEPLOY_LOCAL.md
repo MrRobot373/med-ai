@@ -25,6 +25,17 @@ the India formulary safety checks, scores, orders and matching all run on the se
 
 ---
 
+> **Before you show this to anyone (checked December 2026 against version 3.0):**
+> - **Use real AI models for a client demo.** The test AI (`--profile mock`) is for checking the screens. Its answers are canned and
+>   say "Mock answer", "Mock summary" or "Example consideration" on screen. For a boss/client demo run Ollama with `qwen3.5:9b` (needs a GPU
+>   with about 8 GB free; it also works on CPU but answers take tens of seconds) and `qwen3-embedding:0.6b`. Set the clinical model to
+>   "use the main model" unless you have a 24 GB GPU for `medgemma:27b`. All three names exist in the Ollama library.
+> - If you must use the test AI, add `MOCK_AI_PLAIN=1` to the `mock-ai` service so the "[mock]" tags disappear — and still tell the
+>   audience the AI answers are simulated.
+> - `docker compose` in the project root builds the **demonstration** image (sample patients included). A real clinic uses the
+>   production kit instead: `scripts/make-bundle.sh` and `docs/INSTALL.md`.
+> - Do not open *Settings → AI models* in front of clients unless you want to discuss model vendors: it names them.
+
 ## Part 1 — Prepare the server
 
 ### 1.1 Hardware and OS
