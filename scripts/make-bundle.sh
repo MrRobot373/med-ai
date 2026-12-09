@@ -13,7 +13,8 @@ while [ $# -gt 0 ]; do case "$1" in --demo) DEMO=1;; --with) WITH="$2"; shift;; 
 
 VERSION=$(sed -n 's/^APP_VERSION = "\(.*\)"/\1/p' backend/app/api/system.py)
 [ -n "$VERSION" ] || { echo "Cannot read APP_VERSION"; exit 1; }
-NAME="gms-clinical-ai-${VERSION}$([ "$DEMO" = 1 ] && echo -demo)"
+SUFFIX=""; [ "$DEMO" = 1 ] && SUFFIX="-demo"
+NAME="gms-clinical-ai-${VERSION}${SUFFIX}"
 OUT="dist/${NAME}"
 rm -rf "$OUT"; mkdir -p "$OUT/images" "$OUT/docs"
 
@@ -34,11 +35,11 @@ for p in ${WITH//,/ }; do
   docker pull -q "$img" >/dev/null && docker save "$img" -o "$OUT/images/$p.tar"
 done
 
-cp deploy/docker-compose.yml deploy/Caddyfile deploy/.env.template deploy/install.sh deploy/update.sh deploy/rollback.sh deploy/backup-offsite.sh "$OUT/"
+cp deploy/docker-compose.yml deploy/Caddyfile deploy/.env.template deploy/install.sh deploy/install.ps1 deploy/update.sh deploy/rollback.sh deploy/backup-offsite.sh "$OUT/"
 cp docs/INSTALL.md docs/OPERATIONS.md docs/SECURITY_OPERATIONS.md "$OUT/docs/" 2>/dev/null || true
 cp THIRD_PARTY_NOTICES.md "$OUT/" 2>/dev/null || true
 echo "$VERSION" > "$OUT/VERSION"
 (cd "$OUT" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
 mkdir -p dist && tar -czf "dist/${NAME}.tar.gz" -C dist "${NAME}"
-sha256sum "dist/${NAME}.tar.gz" | tee "dist/${NAME}.tar.gz.sha256"
+(cd dist && sha256sum "${NAME}.tar.gz" > "${NAME}.tar.gz.sha256" && cat "${NAME}.tar.gz.sha256")
 du -h "dist/${NAME}.tar.gz"

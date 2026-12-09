@@ -176,6 +176,11 @@ def seed_patients(db, clinician: User, root: Path = PATIENT_FILES) -> list[str]:
     """Creates each patient's chart from their folder and queues their documents."""
     from app.formulary.catalog import load
 
+    if not patient_folders(root):
+        raise SystemExit(
+            f"No sample patients found in {root}. They are only in the demonstration build: "
+            "build with `--build-arg WITH_DEMO=1` (docker-compose.yml in the project root does this) or run from the source folder."
+        )
     fm = load("IN")
     today = date.today()
     created: list[str] = []

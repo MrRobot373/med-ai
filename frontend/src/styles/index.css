@@ -15,7 +15,7 @@
     --card-foreground: 220 45% 16%;
     --popover: 0 0% 100%;
     --muted: 214 30% 94%;
-    --muted-foreground: 217 16% 46%;
+    --muted-foreground: 217 16% 40%;
     --subtle: 214 33% 97%;
     --border: 214 26% 89%;
     --input: 214 22% 85%;
@@ -37,7 +37,7 @@
     --warning: 35 92% 48%;
     --warning-soft: 42 100% 93%;
     --warning-foreground: 28 85% 32%;
-    --danger: 0 74% 54%;
+    --danger: 0 74% 51%;
     --danger-soft: 0 86% 95.5%;
     --danger-foreground: 0 70% 40%;
     --info: 199 89% 46%;

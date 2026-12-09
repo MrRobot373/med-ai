@@ -62,3 +62,7 @@ video/film/renders/
 video/film/node_modules/
 video/film/.hyperframes/
 dist/
+
+# never commit a database
+data/*.db
+data/*.db-*
