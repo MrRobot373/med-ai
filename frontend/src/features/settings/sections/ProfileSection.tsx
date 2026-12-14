@@ -18,6 +18,8 @@ export function ProfileSection() {
   const [busy, setBusy] = useState<string | null>(null);
   const { data: sessions } = useQuery({ queryKey: ["sessions"], queryFn: () => api<any[]>("/api/auth/sessions") });
   useEffect(() => { if (me) setF({ full_name: me.full_name, title: me.title ?? "", specialty: me.specialty ?? "", phone: me.phone ?? "", qualifications: me.qualifications ?? "", registration_no: me.registration_no ?? "", registration_council: me.registration_council ?? "" }); }, [me]);
+  // Every hook runs before the early return, so the hook order never changes between renders.
+  const { data: sig } = useQuery({ queryKey: ["signature"], queryFn: () => api<{ data_url: string | null }>("/api/auth/me/signature"), enabled: !!me && me.role !== "viewer" });
   if (!me) return null;
 
   const saveProfile = async () => {
@@ -25,7 +27,6 @@ export function ProfileSection() {
     try { qc.setQueryData(qk.me, await api<User>("/api/auth/me", { method: "PATCH", body: { full_name: f.full_name, title: f.title || null, specialty: f.specialty || null, phone: f.phone || null, qualifications: f.qualifications || null, registration_no: f.registration_no || null, registration_council: f.registration_council || null } })); toast.success("Profile updated"); }
     catch (e) { toast.error(e instanceof ApiError ? e.message : "Failed"); } finally { setBusy(null); }
   };
-  const { data: sig } = useQuery({ queryKey: ["signature"], queryFn: () => api<{ data_url: string | null }>("/api/auth/me/signature"), enabled: me?.role !== "viewer" });
   const saveSignature = async (dataUrl: string | null) => {
     try { await api("/api/auth/me/signature", { method: "PUT", body: { data_url: dataUrl } }); toast.success(dataUrl ? "Signature saved" : "Signature removed"); qc.invalidateQueries({ queryKey: ["signature"] }); qc.invalidateQueries({ queryKey: qk.me }); }
     catch (e) { toast.error(e instanceof ApiError ? e.message : "Failed"); }

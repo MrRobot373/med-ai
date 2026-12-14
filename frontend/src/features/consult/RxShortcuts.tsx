@@ -30,7 +30,7 @@ export function RxShortcuts({ patientId, current, onApply }: {
 
   const quick = [...(favourites ?? []).map((f) => ({ ...f, fav: true })), ...(frequent ?? []).filter((f) => !(favourites ?? []).some((x) => x.drug.toLowerCase() === f.drug.toLowerCase())).map((f) => ({ ...f, fav: false }))].slice(0, 12);
 
-  const useTemplate = (t: Template) => {
+  const applyTemplate = (t: Template) => {
     onApply(t.items, { diagnosis: t.diagnosis, advice: t.advice });
     void api(`/api/rx/templates/${t.id}/used`, { method: "POST" }).then(() => qc.invalidateQueries({ queryKey: ["rx-templates"] }));
     toast.success(`Added “${t.name}”`, { description: "Each medicine is checked against this patient." });
@@ -57,7 +57,7 @@ export function RxShortcuts({ patientId, current, onApply }: {
           <DropdownMenuTrigger asChild><Button size="sm" variant="secondary" className="rounded-full"><LayoutTemplate /> Templates <ChevronDown /></Button></DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="max-h-80 w-72 overflow-auto">
             {templates?.length ? templates.map((t) => (
-              <DropdownMenuItem key={t.id} onSelect={() => useTemplate(t)} className="flex items-start justify-between gap-2">
+              <DropdownMenuItem key={t.id} onSelect={() => applyTemplate(t)} className="flex items-start justify-between gap-2">
                 <span className="min-w-0"><span className="block truncate font-medium">{t.name}</span><span className="block truncate text-xs text-muted-foreground">{t.items.map((i) => i.drug).join(", ")}{t.is_shared ? " · clinic" : ""}</span></span>
                 {(t.mine || me?.role === "admin") && <button aria-label={`Delete ${t.name}`} className="shrink-0 rounded p-1 text-muted-foreground hover:text-danger" onClick={(e) => { e.stopPropagation(); void removeTemplate(t); }}><Trash2 className="size-3.5" /></button>}
               </DropdownMenuItem>
